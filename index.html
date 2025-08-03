@@ -1,1 +1,644 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Financial Rules (GFR) 2017 - Quiz</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS for animations and tweaks -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Fade-in animation for questions */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Hide arrows from number input */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Global Headings -->
+    <div class="text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-700">General Financial Rules (GFR) 2017 Quiz</h1>
+        <h2 class="text-lg md:text-xl text-gray-500 mt-2">Complete 51 Questions - Exam Preparation Tool</h2>
+    </div>
+
+    <!-- Main Quiz Container -->
+    <div id="quiz-container" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8 transition-all duration-300">
+
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="mb-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                <!-- Score and Reset -->
+                <div class="flex items-center gap-4">
+                    <p class="text-lg font-semibold">Score: <span id="score" class="text-indigo-600">0</span></p>
+                    <button id="reset-score-btn" class="text-sm bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1 rounded-md transition-colors">Reset Score</button>
+                </div>
+                <!-- Question Counter -->
+                <p class="text-md font-medium text-gray-600">Question <span id="question-number" class="font-bold">1</span> of <span id="total-questions">51</span></p>
+            </div>
+            
+            <!-- Jump to Question -->
+            <div class="flex flex-wrap items-center gap-2 mt-4">
+                <label for="jump-input" class="text-sm font-medium">Jump to Question:</label>
+                <input type="number" id="jump-input" class="w-20 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-center">
+                <button id="jump-btn" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors text-sm">Go</button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-6">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 min-h-[80px]"></h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <p id="feedback-message" class="mt-4 text-center font-medium min-h-[24px]"></p>
+            
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8">
+                <button id="prev-btn" class="bg-gray-200 text-gray-700 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    &larr; Previous
+                </button>
+                <div id="next-btn-container" class="hidden">
+                    <button id="next-btn" class="bg-indigo-600 text-white font-semibold py-2 px-8 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg">
+                        Next &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Completed!</h2>
+            <p id="final-score" class="text-2xl text-gray-600 mb-8">Your final score is 0 out of 51.</p>
+            <button id="restart-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-all text-lg shadow-lg hover:shadow-xl">
+                Restart Quiz
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            // All questions extracted from the provided PDF document.
+            const quizData = [
+                {
+                    question: "An authority competent to incur expenditure may sanction the purchase of goods required for use in public service in accordance with provisions given in the",
+                    options: ["Delegation of Financial Powers Rules", "Departmental Regulations", "R&P", "GFR"],
+                    answer: "Delegation of Financial Powers Rules"
+                },
+                {
+                    question: "The terms rate contract pertains to",
+                    options: ["Ministries/Departments", "DGS&D", "Ministry of Finance", "Ministry of Corporate Affairs"],
+                    answer: "DGS&D"
+                },
+                {
+                    question: "GeM stands for",
+                    options: ["Government Money", "Government e-marketing", "Government e-market Place", "Goods e-market place"],
+                    answer: "Government e-market Place"
+                },
+                {
+                    question: "Pick the incorrect one",
+                    options: ["Up to Rs.50,000/- through any of the available suppliers on the GeM, meeting the requisite quality, specification and delivery period.", "Above Rs.50,000/- and up to Rs.30,00,000/- through the GeM Seller having lowest price amongst the available sellers, of at least three different manufacturers, on GeM, meeting the requisite quality, specification and delivery period.", "Above Rs.30,00,000/- through the supplier having lowest price meeting the requisite quality, specification and delivery period after mandatorily obtaining bids, using online bidding or reverse auction tool provided on GeM.", "None (all of the above are correct)"],
+                    answer: "None (all of the above are correct)"
+                },
+                {
+                    question: "The Ministries/Departments shall project their Annual Procurement Plan of goods and services on GeM portal within",
+                    options: ["30 days of Budget approval.", "30 days of financial year", "90 days of budget approval", "90 days of financial year"],
+                    answer: "30 days of Budget approval."
+                },
+                {
+                    question: "Depending on the nature of the goods the supplier(s) will be registered for a fixed period between",
+                    options: ["1 to 2 years", "1 to 3 years", "2 to 3 years", "2 to 5 years"],
+                    answer: "1 to 3 years"
+                },
+                {
+                    question: "If a procuring entity determines that the bidder has breached the code of integrity it may debar a bidder or any of its successors from participating in any procurement process undertaken by it for a period",
+                    options: ["not exceeding two years", "not exceeding three years", "not exceeding five years", "not exceeding ten years"],
+                    answer: "not exceeding two years"
+                },
+                {
+                    question: "Purchase of goods without inviting quotations or bids on the basis of a certificate to be recorded by the competent authority up-to the value of Rupees",
+                    options: ["10000/-", "15000/-", "25000/-", "50000/-"],
+                    answer: "25000/-"
+                },
+                {
+                    question: "Purchase of goods without inviting quotations or bids on the basis of a certificate to be recorded by the competent authority up-to the certain has been given in GFR under Rule",
+                    options: ["145", "147", "150", "154"],
+                    answer: "154"
+                },
+                {
+                    question: "Purchase of goods on each occasion may be made on the recommendations of a duly constituted Local Purchase Committee costing",
+                    options: ["above Rs. 10,000 up-to Rs.1,00,000/-", "above Rs. 15,000 up-to Rs.1,50,000/-", "above Rs. 25,000 up-to Rs.1,50,000/-", "above Rs. 25,000 up-to Rs.2,50,000/-"],
+                    answer: "above Rs. 25,000 up-to Rs.2,50,000/-"
+                },
+                {
+                    question: "Purchase of goods on each occasion may be made on the recommendations of a duly constituted Local Purchase Committee has been referred to in GFR under Rule",
+                    options: ["151", "154", "155", "157"],
+                    answer: "155"
+                },
+                {
+                    question: "State whether true or false: It is desirable, however, not mandatory for all Ministries/Departments of the Central Government, their attached and Subordinate Offices and Autonomous /Statutory Bodies to publish their tender enquiries, corrigenda thereon and details of bid awards on the Central Public Procurement Portal (CPPP).",
+                    options: ["True", "False"],
+                    answer: "False"
+                },
+                {
+                    question: "It is mandatory for Ministries/ Departments to receive all bids through e-procurement portals in respect of all procurements. These instructions will not apply to procurements made by Ministries / Departments through",
+                    options: ["Multinational Companies", "Public Sector Undertakings", "DGS&D Rate", "Make in India Companies"],
+                    answer: "DGS&D Rate"
+                },
+                {
+                    question: "Advertised Tender Enquiry should be resorted for procurement of goods of estimated value of Rupees",
+                    options: ["10 lakh and above", "20 lakh and above", "25 lakh and above", "30 lakh and above"],
+                    answer: "25 lakh and above"
+                },
+                {
+                    question: "CPPP Stands for",
+                    options: ["Central Public Procurement Portal", "Centralized Purchase & Payment Portal", "Common Public Procurement Portal", "Common Purchase & Payment Portal"],
+                    answer: "Central Public Procurement Portal"
+                },
+                {
+                    question: "Ordinarily, from the date of publication of the tender notice or availability of the bidding document for sale, whichever is later the minimum time to be allowed for submission of bids should be",
+                    options: ["2 weeks", "3 weeks", "4 weeks", "7 weeks"],
+                    answer: "3 weeks"
+                },
+                {
+                    question: "Where the bids from abroad are also to be obtained, the minimum period should be kept as",
+                    options: ["3 weeks for domestic and 4 weeks for foreign bidders.", "3 weeks for both domestic and foreign bidders.", "4 weeks for both domestic and foreign bidders", "4 weeks for domestic and 6 weeks for foreign bidders"],
+                    answer: "4 weeks for both domestic and foreign bidders"
+                },
+                {
+                    question: "Limited Tender Enquiry may be adopted when estimated value of the goods to be procured is up to Rupees",
+                    options: ["10 lakh", "15 lakh", "20 lakh", "25 lakh"],
+                    answer: "25 lakh"
+                },
+                {
+                    question: "Copies of the bidding document should be sent directly by speed post/registered post/courier/email to firms which are borne on the list of registered suppliers for the goods in question under",
+                    options: ["Advertised Tender Enquiry", "Limited Tender Enquiry", "Multi Tender Enquiry", "Two Stage Tender Enquiry"],
+                    answer: "Limited Tender Enquiry"
+                },
+                {
+                    question: "The number of supplier firms in Limited Tender Enquiry should be",
+                    options: ["not less than three", "more than three", "four", "six"],
+                    answer: "more than three"
+                },
+                {
+                    question: "Purchase through Limited Tender Enquiry may be adopted even where the estimated value of the procurement is more than 25 lakh in the following circumstances except",
+                    options: ["The competent authority in the Ministry or Department certifies that the demand is urgent and any additional expenditure involved by not procuring through advertised tender enquiry is justified in view of urgency.", "There are sufficient reasons indicating that it will not be in public interest to procure the goods through advertised tender enquiry.", "The sources of supply are definitely known and possibility of fresh source(s) beyond those being tapped is remote.", "The goods under procurement is of high value and delicate nature."],
+                    answer: "The goods under procurement is of high value and delicate nature."
+                },
+                {
+                    question: "Pick the incorrect one",
+                    options: ["For purchasing high value plant, machinery etc. of a complex and technical nature, bids may be obtained in two parts- Technical bid and Financial bid.", "Technical bid consists of all technical details along with commercial terms and conditions and Financial bid indicating item-wise price for the items mentioned in the technical bid.", "The technical bid and the financial bid should be sealed by the bidder in separate covers duly super-scribed and both these sealed covers are submitted separately.", "The technical bids are to be opened by the purchasing Ministry or Department at the first instance and evaluated by a competent committee or authority. At the second stage financial bids of only these technically acceptable offers should be opened after intimating them the date and time of opening the financial bid for further evaluation and ranking before awarding the contract."],
+                    answer: "The technical bid and the financial bid should be sealed by the bidder in separate covers duly super-scribed and both these sealed covers are submitted separately."
+                },
+                {
+                    question: "Procurement from a single source may be resorted to in the following circumstances except:",
+                    options: ["It is in the knowledge of the user department that only a particular firm is the manufacturer of the required goods", "In a case of emergency and reason for such decision is to be recorded and approval of competent authority obtained.", "For standardisation of machinery or spare parts to be compatible to the existing sets of equipment (on the advice of a competent technical expert and approved by the competent authority), the required item is to be purchased only from a selected firm", "None of the above"],
+                    answer: "None of the above"
+                },
+                {
+                    question: "Proprietary Article Certificate is applicable in",
+                    options: ["Limited Tender Enquiry", "Advertised Tender Enquiry", "Single Tender Enquiry", "Two Bid Enquiry Tender"],
+                    answer: "Single Tender Enquiry"
+                },
+                {
+                    question: "An online real-time purchasing technique utilised by the procuring entity to select the successful bid, which involves presentation by bidders of successively more favourable bids during a scheduled period of time and automatic evaluation of bids is called",
+                    options: ["Electronic Procurement", "Electronic Reverse Auction", "Electronic Buyer Seller Action", "Electronic Deliberation"],
+                    answer: "Electronic Reverse Auction"
+                },
+                {
+                    question: "State whether true or false: Maintenance contract(s) of suitable period either with the supplier of the goods or with any other competent firm, not necessarily the supplier of the subject goods is/are especially needed for sophisticated and costly equipment and machinery.",
+                    options: ["True", "False"],
+                    answer: "True"
+                },
+                {
+                    question: "To safeguard against a bidder's withdrawing or altering its bid during the bid validity period in the case of advertised or limited tender enquiry, Bid Security is obtained. Bid Security is also called",
+                    options: ["Security Deposit", "Performance Deposit", "Work Guarantee", "Earnest Money"],
+                    answer: "Earnest Money"
+                },
+                {
+                    question: "Amount of bid security should ordinarily range between",
+                    options: ["1 to 5% of the estimated value of the goods to be procured.", "2 to 5% of the estimated value of the goods to be procured.", "3 to 5% of the estimated value of the goods to be procured.", "5 to 10% of the estimated value of the goods to be procured."],
+                    answer: "2 to 5% of the estimated value of the goods to be procured."
+                },
+                {
+                    question: "Bid Security may be exempted for",
+                    options: ["Micro and Small Enterprises (MSES)", "Suppliers registered with the Central Purchase Organisation or the concerned Ministry or Department.", "Both of the above", "None"],
+                    answer: "Both of the above"
+                },
+                {
+                    question: "The bid security is normally to remain valid for a period of",
+                    options: ["30 days from date of inviting bid", "30 days beyond the final bid validity period.", "45 days beyond the final bid validity period", "45 days from date of inviting bid"],
+                    answer: "45 days beyond the final bid validity period"
+                },
+                {
+                    question: "Bid securities of the unsuccessful bidders should be returned to them at the earliest after expiry of the final bid validity and latest on or before the",
+                    options: ["30th day after the award of the contract.", "45th day after the award of the contract", "60th day after the award of the contract", "75th day after the award of the contract"],
+                    answer: "30th day after the award of the contract."
+                },
+                {
+                    question: "Performance Security should be for an amount of (of the value of the contract as specified in the bid documents)",
+                    options: ["2 to 5%", "5 to 10%", "10 to 15%", "5 to 15%"],
+                    answer: "5 to 10%"
+                },
+                {
+                    question: "Period for which Performance Security should remain valid beyond the date of completion of all contractual obligations of the supplier including warranty obligations?",
+                    options: ["30 days", "45 days", "60 days", "90 days"],
+                    answer: "60 days"
+                },
+                {
+                    question: "Advance payments for procurement of goods and services may be made in cases advance payment demanded",
+                    options: ["by firms holding maintenance contracts for servicing of Air-conditioners, computers, other costly equipment, etc.", "by firms against fabrication contracts, turn-key contracts etc.", "by firms supplying high value machinery and plants.", "by firms supplying scientific and technical items"],
+                    answer: "by firms holding maintenance contracts for servicing of Air-conditioners, computers, other costly equipment, etc."
+                },
+                {
+                    question: "In case of advance to private firms, it should not exceed:",
+                    options: ["10% of the contract value", "20% of the contract value", "30% of the contract value", "50% of the contract value"],
+                    answer: "30% of the contract value"
+                },
+                {
+                    question: "In case of advance to a State or Central Government agency or a Public Sector Undertaking, it should not exceed:",
+                    options: ["20% of the contract value", "25% of the contract value", "30% of the contract value", "40% of the contract value"],
+                    answer: "40% of the contract value"
+                },
+                {
+                    question: "In case of maintenance contract, the amount of advance should not exceed the amount payable for",
+                    options: ["2 months under the contract.", "3 months under the contract", "6 months under the contract", "12 months under the contract"],
+                    answer: "6 months under the contract"
+                },
+                {
+                    question: "Ministries or Departments of the Central Government may relax the ceilings (including percentage laid down for advance payment for private firms) in consultation with",
+                    options: ["CA&G", "CGA", "their Financial Advisers", "their Principal Accounts Officer"],
+                    answer: "their Principal Accounts Officer"
+                },
+                {
+                    question: "State whether true or false: if a firm quotes NIL charges/consideration, the bid shall be given priority and be treated as lowest one as it will most economical to the State",
+                    options: ["True", "False"],
+                    answer: "False"
+                },
+                {
+                    question: "In case a purchase Committee is constituted to purchase or recommend the procurement, no member of the purchase Committee should be reporting directly to any other member of such Committee in cases estimated value of procurement exceeds",
+                    options: ["Rs. 10 lakhs", "Rs. 25 lakhs", "Rs. 50 lakhs", "Rs. 1 crore"],
+                    answer: "Rs. 25 lakhs"
+                },
+                {
+                    question: "State whether true or false: Disclosure by the bidder of any previous transgressions made in respect of code of integrity with any entity in any country during the last five (05) years or of being debarred by any other procuring entity.",
+                    options: ["True", "False"],
+                    answer: "False"
+                },
+                {
+                    question: "Services typically involve providing expert or strategic advice is called",
+                    options: ["Consulting Service", "Non-consulting Services", "Advisory Services", "Management Services"],
+                    answer: "Consulting Service"
+                },
+                {
+                    question: "Preparation of a long list of potential consultants may be done on the basis of formal or informal enquiries from other Ministries or Departments or Organizations involved in similar activities, Chambers of Commerce & Industry, Association of consultancy firms etc. Where the estimated cost of the consulting service is up to Rupees",
+                    options: ["10 lakh", "15 lakh", "25 lakh", "40 lakh"],
+                    answer: "25 lakh"
+                },
+                {
+                    question: "Expression of Interest should be sought where the estimated cost of the consulting services is",
+                    options: ["above Rs. 20 lakh", "above Rs. 25 lakh", "upto -Rs. 20 lakh", "upto -Rs. 25 lakh"],
+                    answer: "above Rs. 25 lakh"
+                },
+                {
+                    question: "The number of short listed consultants should",
+                    options: ["not be less than three.", "be more than three", "not be less than six", "be more than six"],
+                    answer: "not be less than three."
+                },
+                {
+                    question: "RFP stands for",
+                    options: ["Requirement for Procurement", "Request for Procurement", "Request for Purchase & Payment", "Request for Proposal"],
+                    answer: "Request for Proposal"
+                },
+                {
+                    question: "Technical bids should be analysed and evaluated by a",
+                    options: ["Consultancy Evaluation Committee (CEC) constituted by the Ministry or Department.", "Consultancy Evaluation Committee (CEC) constituted by the Ministry of Finance", "Consultancy Evaluation Committee (CEC) constituted by Head of Department", "Consultancy Evaluation Committee (CEC) constituted by the Parliament."],
+                    answer: "Consultancy Evaluation Committee (CEC) constituted by the Ministry or Department."
+                },
+                {
+                    question: "QCBS stands for",
+                    options: ["Quality Control & Budgeting System", "Quality and Cost Based Selection", "Quality Control Based Selection", "Quality and Cost Based Supply"],
+                    answer: "Quality and Cost Based Selection"
+                },
+                {
+                    question: "The weightage of the technical parameters i.e. non-financial parameters in no case should exceed",
+                    options: ["30%", "50%", "60%", "80%"],
+                    answer: "80%"
+                },
+                {
+                    question: "Services which involve physical, measurable deliverables/outcomes, where performance standards can be clearly identified and consistently applied, are classified as",
+                    options: ["Contingent Services", "Labour Services", "Non-consulting Services", "Work Charged Services"],
+                    answer: "Non-consulting Services"
+                },
+                {
+                    question: "Pick the incorrect one",
+                    options: [
+                        "For identification of likely contractors the Ministry or Department should prepare a list of likely and potential contractors on the basis of formal or informal enquiries from other Ministries or Departments and Organisations involved in similar activities, scrutiny of 'Yellow pages', and trade journals, if available, web site etc.",
+                        "The number of the identified contractors for issuing limited tender enquiry for estimated value of the non-consulting service up-to Rs. 10 lakhs should not be less than six.",
+                        "For estimated value of the non-consulting service above Rs.10 lakhs The Ministry or Department should issue advertisement in such case should be given on Central Public Procurement Portal (CPPP)",
+                        "None (All of the above are correct)"
+                    ],
+                    answer: "The number of the identified contractors for issuing limited tender enquiry for estimated value of the non-consulting service up-to Rs. 10 lakhs should not be less than six."
+                }
+            ];
+
+            // --- STATE ---
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let userAnswers = new Array(quizData.length).fill(null); // To store user's selections
+
+            // --- SELECTORS ---
+            const quizContainer = document.getElementById('quiz-container');
+            const quizHeader = document.getElementById('quiz-header');
+            const questionArea = document.getElementById('question-area');
+            const resultScreen = document.getElementById('result-screen');
+            
+            const scoreDisplay = document.getElementById('score');
+            const questionNumberDisplay = document.getElementById('question-number');
+            const totalQuestionsDisplay = document.getElementById('total-questions');
+            const progressBar = document.getElementById('progress-bar');
+            
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackMessage = document.getElementById('feedback-message');
+            
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextBtnContainer = document.getElementById('next-btn-container');
+            const restartBtn = document.getElementById('restart-btn');
+            const resetScoreBtn = document.getElementById('reset-score-btn');
+            const jumpInput = document.getElementById('jump-input');
+            const jumpBtn = document.getElementById('jump-btn');
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Initializes or restarts the quiz.
+             */
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                userAnswers.fill(null);
+                updateScoreDisplay();
+                
+                quizHeader.style.display = 'block';
+                questionArea.style.display = 'block';
+                resultScreen.style.display = 'none';
+                
+                loadQuestion();
+            }
+
+            /**
+             * Loads the current question and its options.
+             */
+            function loadQuestion() {
+                // Clear previous state
+                feedbackMessage.textContent = '';
+                nextBtnContainer.style.display = 'hidden';
+                
+                const currentQuestion = quizData[currentQuestionIndex];
+                
+                // Animate question text
+                questionText.classList.remove('fade-in');
+                void questionText.offsetWidth; // Trigger reflow
+                questionText.classList.add('fade-in');
+                questionText.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+                
+                optionsContainer.innerHTML = '';
+                
+                // Create option buttons
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('w-full', 'p-4', 'border', 'border-gray-300', 'rounded-lg', 'text-left', 'transition-all', 'duration-200', 'hover:bg-indigo-50', 'hover:shadow-md', 'hover:-translate-y-1');
+                    button.dataset.option = option;
+                    
+                    // Add A, B, C, D labels
+                    const letter = String.fromCharCode(65 + index);
+                    button.insertAdjacentHTML('afterbegin', `<span class="font-bold mr-3">${letter}.</span>`);
+
+                    button.addEventListener('click', () => selectAnswer(button, option));
+                    optionsContainer.appendChild(button);
+                });
+                
+                updateProgress();
+                updateNavigation();
+                
+                // If the question has been answered before, show the result
+                if (userAnswers[currentQuestionIndex] !== null) {
+                    showPreviousAnswer();
+                }
+            }
+            
+            /**
+             * Handles the user's answer selection.
+             * @param {HTMLButtonElement} selectedButton - The button element that was clicked.
+             * @param {string} selectedOption - The text of the selected option.
+             */
+            function selectAnswer(selectedButton, selectedOption) {
+                // Prevent re-answering
+                if (userAnswers[currentQuestionIndex] !== null) return;
+
+                userAnswers[currentQuestionIndex] = selectedOption;
+                const currentQuestion = quizData[currentQuestionIndex];
+                const isCorrect = selectedOption === currentQuestion.answer;
+                
+                // Disable all option buttons
+                const optionButtons = optionsContainer.querySelectorAll('button');
+                optionButtons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-indigo-50', 'hover:shadow-md', 'hover:-translate-y-1');
+                });
+                
+                if (isCorrect) {
+                    score++;
+                    selectedButton.classList.remove('border-gray-300');
+                    selectedButton.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    feedbackMessage.textContent = 'Correct!';
+                    feedbackMessage.classList.add('text-green-600');
+                    feedbackMessage.classList.remove('text-red-600');
+                } else {
+                    selectedButton.classList.remove('border-gray-300');
+                    selectedButton.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    
+                    // Highlight the correct answer
+                    const correctButton = Array.from(optionButtons).find(btn => btn.dataset.option === currentQuestion.answer);
+                    if (correctButton) {
+                        correctButton.classList.remove('border-gray-300');
+                        correctButton.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    }
+                    
+                    // Find the letter of the correct answer
+                    const correctOptionIndex = currentQuestion.options.findIndex(opt => opt === currentQuestion.answer);
+                    const correctLetter = String.fromCharCode(65 + correctOptionIndex);
+
+                    feedbackMessage.innerHTML = `Wrong! The correct answer is <span class="font-bold">${correctLetter}: ${currentQuestion.answer}</span>`;
+                    feedbackMessage.classList.add('text-red-600');
+                    feedbackMessage.classList.remove('text-green-600');
+                }
+                
+                updateScoreDisplay();
+                nextBtnContainer.style.display = 'block';
+            }
+
+            /**
+             * Restores the view of a previously answered question.
+             */
+            function showPreviousAnswer() {
+                const userAnswer = userAnswers[currentQuestionIndex];
+                if (userAnswer === null) return;
+
+                const currentQuestion = quizData[currentQuestionIndex];
+                const isCorrect = userAnswer === currentQuestion.answer;
+                const optionButtons = optionsContainer.querySelectorAll('button');
+
+                optionButtons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-indigo-50', 'hover:shadow-md', 'hover:-translate-y-1');
+
+                    if (btn.dataset.option === currentQuestion.answer) {
+                        btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    }
+                    if (btn.dataset.option === userAnswer && !isCorrect) {
+                        btn.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    }
+                });
+                
+                if (isCorrect) {
+                    feedbackMessage.textContent = 'You answered: Correct!';
+                    feedbackMessage.classList.add('text-green-600');
+                    feedbackMessage.classList.remove('text-red-600');
+                } else {
+                    const correctOptionIndex = currentQuestion.options.findIndex(opt => opt === currentQuestion.answer);
+                    const correctLetter = String.fromCharCode(65 + correctOptionIndex);
+                    feedbackMessage.innerHTML = `You answered incorrectly. The correct answer is <span class="font-bold">${correctLetter}: ${currentQuestion.answer}</span>`;
+                    feedbackMessage.classList.add('text-red-600');
+                    feedbackMessage.classList.remove('text-green-600');
+                }
+
+                nextBtnContainer.style.display = 'block';
+            }
+            
+            /**
+             * Updates the score display.
+             */
+            function updateScoreDisplay() {
+                scoreDisplay.textContent = score;
+            }
+
+            /**
+             * Updates the progress bar and question counter.
+             */
+            function updateProgress() {
+                questionNumberDisplay.textContent = currentQuestionIndex + 1;
+                totalQuestionsDisplay.textContent = quizData.length;
+                const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+
+            /**
+             * Updates the state of navigation buttons (Prev/Next).
+             */
+            function updateNavigation() {
+                prevBtn.disabled = currentQuestionIndex === 0;
+                nextBtnContainer.style.display = userAnswers[currentQuestionIndex] !== null ? 'block' : 'hidden';
+            }
+            
+            /**
+             * Displays the final result screen.
+             */
+            function showResults() {
+                quizHeader.style.display = 'none';
+                questionArea.style.display = 'none';
+                resultScreen.style.display = 'block';
+                
+                const finalScoreDisplay = document.getElementById('final-score');
+                finalScoreDisplay.textContent = `Your final score is ${score} out of ${quizData.length}.`;
+            }
+
+            // --- EVENT LISTENERS ---
+            
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    loadQuestion();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentQuestionIndex < quizData.length - 1) {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            });
+            
+            restartBtn.addEventListener('click', startQuiz);
+
+            resetScoreBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset your score? This action cannot be undone.')) {
+                    score = 0;
+                    updateScoreDisplay();
+                    alert('Score has been reset.');
+                }
+            });
+            
+            const handleJump = () => {
+                const questionNum = parseInt(jumpInput.value);
+                if (questionNum >= 1 && questionNum <= quizData.length) {
+                    currentQuestionIndex = questionNum - 1;
+                    loadQuestion();
+                    jumpInput.value = '';
+                } else {
+                    alert(`Please enter a number between 1 and ${quizData.length}.`);
+                }
+            };
+            
+            jumpBtn.addEventListener('click', handleJump);
+            jumpInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    handleJump();
+                }
+            });
+
+            // --- INITIALIZATION ---
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
